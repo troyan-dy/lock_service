@@ -1,4 +1,4 @@
-FROM python:3.14
+FROM python:3.14-slim
 
 
 COPY requirements.txt requirements.txt
@@ -13,5 +13,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY lock_service /lock_service
 
+EXPOSE 5000
 
 CMD ["uvicorn", "lock_service.app:app", "--host=0.0.0.0", "--port=5000"]

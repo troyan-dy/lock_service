@@ -1,6 +1,5 @@
 import asyncio
 import os
-from typing import Any, Dict
 
 import uvicorn
 from fastapi import APIRouter, FastAPI
@@ -10,16 +9,16 @@ api_router = APIRouter()
 
 DEFAULT_PORT = 5000
 
-LOCKS: Dict[str, Any] = {}  # noqa: WPS407 -- in-memory lock registry is the service state
+LOCKS: dict[str, asyncio.Event] = {}  # noqa: WPS407
 
 
 @api_router.post("/take")
 async def take_lock(key: str) -> bool:
     event = LOCKS.get(key)
-    if event is None:
-        LOCKS[key] = asyncio.Event()
-    else:
+    while event is not None:
         await event.wait()
+        event = LOCKS.get(key)
+    LOCKS[key] = asyncio.Event()
     return True
 
 

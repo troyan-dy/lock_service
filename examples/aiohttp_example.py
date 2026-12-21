@@ -7,11 +7,13 @@ import aiohttp
 @asynccontextmanager
 async def distributed_locking(name: str):
     async with aiohttp.ClientSession() as session:
-        async with session.post("http://0.0.0.0:5000/take", params={"key": name}):
+        async with session.post("http://localhost:5000/take", params={"key": name}):
             print(f"Take lock '{name}'")
+        try:
             yield
-        async with session.post("http://0.0.0.0:5000/put", params={"key": name}):
-            print(f"Put lock '{name}'")
+        finally:
+            async with session.post("http://localhost:5000/put", params={"key": name}):
+                print(f"Put lock '{name}'")
 
 
 async def task_to_be_blocked(lock_name: str, task_name: str):
